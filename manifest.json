@@ -1,6 +1,6 @@
 {
-  "name": "వెండితెర (Vendi Tera)",
-  "short_name": "వెండితెర",
+  "name": "Vendi Tera",
+  "short_name": "Vendi Tera",
   "description": "Telugu cinema card game to play with friends.",
   "id": "/",
   "start_url": "/",
@@ -29,5 +29,5 @@
       "purpose": "maskable"
     }
   ],
-  "lang": "te"
+  "lang": "en"
 }
