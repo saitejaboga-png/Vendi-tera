@@ -137,6 +137,13 @@ button.card{cursor:pointer;transition:transform .15s}
 .card .info:active{transform:scale(.9)}
 .card.tbl .info{width:13px;height:13px;font-size:9px;line-height:13px}.handgrid .card .info{width:15px;height:15px;font-size:10px;line-height:15px}
 .card .info:hover,.card .info:focus-visible{background:var(--gold);color:#1a1206;outline:none}
+/* Layout A: fixed zones, banner / square photo / name, all scaled to the card's width */
+.card{aspect-ratio:auto!important;container-type:inline-size;display:flex!important;flex-direction:column}
+.card .band{flex:none;height:17cqw!important;padding:0 4.5cqw 0 5cqw!important;font-size:7.6cqw!important;letter-spacing:0!important}
+.card .ph{flex:none!important;aspect-ratio:1/1;margin:4cqw 4cqw 0!important;border-radius:5cqw!important;font-size:24cqw!important}
+.card .ph img{object-position:50% 50%}
+.card .nm{flex:none!important;height:30cqw!important;min-height:0!important;padding:1.5cqw 4cqw 2.5cqw!important;display:flex;align-items:center;justify-content:center;font-size:calc(14cqw * min(1, 12.5 / var(--w, 1)))!important;line-height:.92}
+.card .info{width:11cqw!important;height:11cqw!important;font-size:7.5cqw!important;line-height:11cqw!important}
 #pop{position:fixed;z-index:60;max-width:240px;background:#111;color:#fff;border:1px solid var(--gold);border-radius:10px;padding:8px 12px;font-size:14px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.5);pointer-events:none;opacity:0;transition:opacity .15s}
 #pop small{display:block;color:var(--gold);font-size:11px;font-weight:800;letter-spacing:.4px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
