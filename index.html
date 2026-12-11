@@ -117,7 +117,7 @@ button.card{cursor:pointer;transition:transform .15s}
 .vote{text-align:center;border:2px solid var(--gold)}.vote .tally{justify-content:center}.vote .acts{justify-content:center}.vote .acts button{min-width:130px}
 .handgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:12px 10px;padding:14px 2px 6px}
 .handgrid .card{width:100%}.handgrid .card .band{height:20px;font-size:9px;padding:0 6px;letter-spacing:0}.handgrid .card .nm{font-size:12.5px;padding:3px 6px 6px;min-height:2.5em}.handgrid .card .ph{font-size:22px;margin:4px 4px 0}
-.handgrid .card:disabled{opacity:1}.handgrid .card.dim{filter:saturate(.4) brightness(.7)}
+.handgrid .card[aria-disabled=true]{opacity:1}.handgrid .card.dim{filter:saturate(.4) brightness(.7)}
 .card.dealt{animation:dealt .5s cubic-bezier(.2,.8,.2,1) both}
 @keyframes dealt{from{opacity:0;transform:translateY(-40px) rotate(-10deg) scale(.7)}}
 .card.land{animation:land .45s cubic-bezier(.2,1.6,.4,1)}
@@ -500,7 +500,7 @@ $('bShare').onclick=()=>navigator.share({title:'వెండితెర (Vendi 
 
 /* ---------- game controls ---------- */
 const myTurn=()=>V&&V.status==='playing'&&V.order[V.turn]===myId;
-$('gHand').addEventListener('click',e=>{const b=e.target.closest('button.card');if(!b)return;const id=+b.dataset.id;sel=sel===id?null:id;render();if(sel!==null)$('filmIn').focus()});
+$('gHand').addEventListener('click',e=>{const b=e.target.closest('button.card');if(!b||b.getAttribute('aria-disabled')==='true')return;const id=+b.dataset.id;sel=sel===id?null:id;render();if(sel!==null)$('filmIn').focus()});
 function play(){if(sel===null||!V)return;const film=$('filmIn').value.trim().slice(0,40);
   if(!film){toast('Type the film that links the two cards');return}
   if(V.lastFilm&&norm(film)===norm(V.lastFilm)){toast('That film was just used. Pick another one.');return}
@@ -573,6 +573,11 @@ function tick(){const st=V;if(!st||st.status!=='playing')return;const now=Date.n
   $('gVoteT').textContent=p&&s.vote>0?Math.max(0,Math.ceil((p.at+s.vote*1000-now)/1000))+'s':'';
   if(s.roundMin>0&&st.roundAt){const left=Math.max(0,Math.ceil((st.roundAt+s.roundMin*60000-now)/1000));$('gRoundT').innerHTML='Round ends in <b class="timer">'+Math.floor(left/60)+':'+String(left%60).padStart(2,'0')+'</b>'}else $('gRoundT').textContent='';
   if(!p&&s.turn>0)$('gTurnT').innerHTML='Turn <b class="timer">'+Math.max(0,Math.ceil((st.turnAt+s.turn*1000-now)/1000))+'s</b>';else $('gTurnT').textContent='';
+  /* ticking: last 3 s of your turn, last 10 s of the round */
+  let key=null,hi=false;
+  if(s.roundMin>0&&st.roundAt){const r=Math.ceil((st.roundAt+s.roundMin*60000-now)/1000);if(r>=1&&r<=10){key='r'+st.round+':'+r;hi=r<=3}}
+  if(!key&&!p&&s.turn>0&&st.order[st.turn]===myId){const r=Math.ceil((st.turnAt+s.turn*1000-now)/1000);if(r>=1&&r<=3){key='t'+st.turnAt+':'+r;hi=r===1}}
+  if(key&&key!==tick.last){tick.last=key;sfx(hi?'clockHi':'clock')}
 }
 
 /* ---------- install as app ---------- */
@@ -604,6 +609,8 @@ function sfx(kind,delay=0){if(!soundOn||!ac()||!noiseBuf)return;const t=actx.cur
   else if(kind==='ding'){tone(t,1046,.25,'triangle',.2);tone(t+.09,1568,.3,'triangle',.12)}
   else if(kind==='flip'){noise(t,.12,3000,2,.3);tone(t+.05,520,.1,'sine',.1)}
   else if(kind==='tick'){tone(t,1800,.05,'square',.04)}
+  else if(kind==='clock'){noise(t,.025,3500,2,.5,'highpass');tone(t,1250,.04,'square',.07)}
+  else if(kind==='clockHi'){noise(t,.03,4000,2,.6,'highpass');tone(t,1700,.07,'square',.09)}
   else if(kind==='win'){[523,659,784,1046].forEach((f,i)=>tone(t+i*.12,f,.35,'triangle',.18))}}
 function setSoundBtn(){$('bSound').textContent=soundOn?'Sound on':'Sound off'}
 setSoundBtn();$('bSound').onclick=()=>{soundOn=!soundOn;LS.set('tb.sound',soundOn);setSoundBtn();if(soundOn)sfx('ding')};
@@ -669,7 +676,7 @@ function renderGame(st){
     $('gVoted').textContent=p.by===myId?'Your play is being judged…':mv?'You voted '+(mv==='a'?'Accept':'Challenge')+'.':'Watching.'}
   const hand=inGame?st.hands[myId]||[]:[];if(sel!==null&&!hand.includes(sel))sel=null;
   const mine=myTurn()&&!p,fresh=hand.filter(id=>!prevHand.includes(id));
-  $('gHand').innerHTML=inGame?(hand.length?hand.map((id,i)=>{const ok=mine&&(!st.drew||st.drawn===id);return cardHTML(id,(id===sel?'sel ':'')+(st.drew&&st.drawn===id&&cur===myId?'fresh ':'')+(mine&&!ok?'dim ':'')+(fresh.includes(id)&&prevHand.length&&!(ev&&ev.deal)?'dealt':''),'button',`data-id="${id}" ${ok?'':'disabled style="cursor:default"'}`)}).join(''):'<span class="muted">No cards left.</span>'):'<span class="muted">You are watching this game.</span>';
+  $('gHand').innerHTML=inGame?(hand.length?hand.map((id,i)=>{const ok=mine&&(!st.drew||st.drawn===id);return cardHTML(id,(id===sel?'sel ':'')+(st.drew&&st.drawn===id&&cur===myId?'fresh ':'')+(mine&&!ok?'dim ':'')+(fresh.includes(id)&&prevHand.length&&!(ev&&ev.deal)?'dealt':''),'button',`data-id="${id}" ${ok?'':'aria-disabled="true" style="cursor:default"'}`)}).join(''):'<span class="muted">No cards left.</span>'):'<span class="muted">You are watching this game.</span>';
   if(ev&&ev.deal)$('gHand').querySelectorAll('.card').forEach((c,i)=>{c.style.animationDelay=(1600+st.order.length*i*90+200)+'ms';c.classList.add('dealt')});
   prevHand=hand.slice();
   $('gHandInfo').textContent=inGame?(fin.includes(myId)?'You finished! Winner #'+(fin.indexOf(myId)+1)+'. You can still vote.':hand.length+' cards · tap one to play'):'';
