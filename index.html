@@ -211,7 +211,7 @@ button.card{cursor:pointer;transition:transform .15s}
       <div class="ex"><span class="mc">Allu Arjun<i>centre card</i></span><span>Which card can you play?</span></div>
       <div class="qz" id="rqz"><button class="ghost" data-a="1">Rashmika</button><button class="ghost" data-a="0">Sai Pallavi</button><button class="ghost" data-a="0">Nani</button></div>
       <div class="fb" id="rfb"></div>
-      <p style="margin-top:6px">You can't use the same film twice in a row. If the last play was linked by Pushpa, the next player needs a different film.</p></div></details>
+      <p style="margin-top:6px">Any film can be used again, even the one that was just played. If the last play was linked by Pushpa, the next player can use Pushpa too.</p></div></details>
 
       <details><summary><span class="n">4</span><span class="q">Everyone votes<small>Accept or Challenge</small></span><span class="ch">▼</span></summary>
       <div class="bd"><p>After you play, the others decide if your film is right. The majority wins, and a tie goes to you.</p>
@@ -459,7 +459,6 @@ function hostAct(a){
 }
 function doPlay(pid,card,film){const s=S;
   if(s.status!=='playing'||s.order[s.turn]!==pid||s.pending||!film.trim())return;
-  if(s.lastFilm&&norm(film)===norm(s.lastFilm))return;
   const h=s.hands[pid],i=h.indexOf(card);if(i<0)return;if(s.drew&&s.drawn!==card)return;
   h.splice(i,1);s.claimSeq=(s.claimSeq||0)+1;s.pending={id:s.epoch+'-'+s.claimSeq,by:pid,card,film,at:Date.now()};s.votes={};
   s.log.push(s.names[pid]+' played '+CARDS[card].s+' with "'+film+'".');commit();checkVotes()}
@@ -570,7 +569,6 @@ const myTurn=()=>V&&V.status==='playing'&&V.order[V.turn]===myId;
 $('gHand').addEventListener('click',e=>{const b=e.target.closest('button.card');if(!b||b.getAttribute('aria-disabled')==='true')return;const id=+b.dataset.id;sel=sel===id?null:id;render();if(sel!==null)$('filmIn').focus()});
 function play(){if(sel===null||!V)return;const film=$('filmIn').value.trim().slice(0,40);
   if(!film){toast('Type the film that links the two cards');return}
-  if(V.lastFilm&&norm(film)===norm(V.lastFilm)){toast('That film was just used. Pick another one.');return}
   const se=document.querySelector('#gHand .card.sel');lastPlayRect=rectOf(se);act({t:'play',card:sel,film});sel=null;$('filmIn').value='';}
 $('bPlay').onclick=play;$('filmIn').addEventListener('keydown',e=>{if(e.key==='Enter')play()});
 $('bAcc').onclick=()=>V&&V.pending&&act({t:'vote',claim:V.pending.id,v:'a'});
